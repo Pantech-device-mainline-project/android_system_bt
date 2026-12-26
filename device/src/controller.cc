@@ -193,8 +193,10 @@ static future_t* start_up(void) {
   }
 
 #if (SC_MODE_INCLUDED == TRUE)
+  // Some controllers drop the link once it runs AES-CCM, keep them on E0
   secure_connections_supported =
-      HCI_SC_CTRLR_SUPPORTED(features_classic[2].as_array);
+      HCI_SC_CTRLR_SUPPORTED(features_classic[2].as_array) &&
+      !osi_property_get_bool("bluetooth.core.sc.disabled", false);
   if (secure_connections_supported) {
     response = AWAIT_COMMAND(
         packet_factory->make_write_secure_connections_host_support(
